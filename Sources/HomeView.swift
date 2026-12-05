@@ -2,16 +2,17 @@
 import SwiftUI
 
 struct HomeView: View {
+    @StateObject private var store = HomeLayoutStore()
+    @State private var showingCustomization = false
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: 26) {
 
-                    // Header
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 8) {
                         Text("AETHER")
-                            .font(.caption)
-                            .fontWeight(.bold)
+                            .font(.caption.weight(.bold))
                             .tracking(3)
                             .foregroundStyle(.secondary)
 
@@ -23,94 +24,126 @@ struct HomeView: View {
                             .foregroundStyle(.secondary)
                     }
 
-                    // Main workspace
-                    VStack(alignment: .leading, spacing: 14) {
-                        HStack {
-                            Text("Your Space")
-                                .font(.title3.weight(.semibold))
-
-                            Spacer()
-
-                            Image(systemName: "arrow.up.right")
-                                .foregroundStyle(.secondary)
-                        }
-
-                        Text("Everything starts here.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-
-                        Image(systemName: "square.grid.2x2")
-                            .font(.system(size: 38))
-                            .padding(.top, 12)
-                    }
-                    .padding(22)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(.secondarySystemBackground))
-                    .clipShape(RoundedRectangle(cornerRadius: 24))
-
-                    // Quick access
-                    VStack(alignment: .leading, spacing: 16) {
-                        Text("Quick Access")
-                            .font(.title3.weight(.semibold))
-
-                        HStack(spacing: 12) {
-                            QuickAccessCard(
-                                title: "Intelligence",
-                                icon: "sparkles"
-                            )
-
-                            QuickAccessCard(
-                                title: "Control",
-                                icon: "slider.horizontal.3"
-                            )
-                        }
-
-                        HStack(spacing: 12) {
-                            QuickAccessCard(
-                                title: "Creator",
-                                icon: "square.and.pencil"
-                            )
-
-                            QuickAccessCard(
-                                title: "Settings",
-                                icon: "gearshape"
-                            )
-                        }
-                    }
-
-                    // Adaptive section
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Adaptive Space")
-                            .font(.title3.weight(.semibold))
-
-                        Text("Your workspace will evolve with the way you use Aether.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                    ForEach(store.visibleCards) { card in
+                        HomeCardView(card: card)
                     }
                 }
                 .padding(22)
             }
-            .background(Color(.systemBackground))
-            .toolbar(.hidden, for: .navigationBar)
+            .background(Color(uiColor: .systemBackground))
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showingCustomization = true
+                    } label: {
+                        Image(systemName: "slider.horizontal.3")
+                            .font(.title3)
+                            .foregroundStyle(.primary)
+                    }
+                    .accessibilityLabel("Customize Home")
+                }
+            }
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
+            .sheet(isPresented: $showingCustomization) {
+                HomeCustomizationView(store: store)
+            }
         }
     }
 }
 
-struct QuickAccessCard: View {
-    let title: String
-    let icon: String
+struct HomeCardView: View {
+    let card: HomeCard
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Image(systemName: icon)
-                .font(.title2)
+        VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                Image(systemName: card.symbol)
+                    .font(.title2)
 
-            Text(title)
-                .font(.subheadline.weight(.medium))
+                Spacer()
+
+                Image(systemName: "arrow.up.right")
+                    .foregroundStyle(.secondary)
+            }
+
+            Text(card.title)
+                .font(.title3.weight(.semibold))
+
+            if card.id == "workspace" {
+                Text("Everything starts here.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+
+            if card.id == "adaptive" {
+                Text("Your workspace evolves with the way you use Aether.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
         }
+        .padding(22)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(18)
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .background(Color(uiColor: .secondarySystemBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 22))
+    }
+}
+
+struct HomeCustomizationView: View {
+    @ObservedObject var store: HomeLayoutStore
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(store.cards) { card in
+                        Button {
+                            store.toggleVisibility(for: card.id)
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: card.symbol)
+                                    .frame(width: 28)
+
+                                Text(card.title)
+                                    .foregroundStyle(.primary)
+
+                                Spacer()
+
+                                Image(systemName:
+                                    card.isVisible ? "eye" : "eye.slash"
+                                )
+                                .foregroundStyle(
+                                    card.isVisible ? .primary : .secondary
+                                )
+                            }
+                        }
+                    }
+                    .onMove(perform: store.move)
+                } header: {
+                    Text("Home Cards")
+                } footer: {
+                    Text("Tap a card to show or hide it. Use Edit to change the order.")
+                }
+
+                Section {
+                    Button("Restore Default Layout", role: .destructive) {
+                        store.reset()
+                    }
+                }
+            }
+            .navigationTitle("Customize Home")
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Done") {
+                        dismiss()
+                    }
+                }
+
+                ToolbarItem(placement: .topBarTrailing) {
+                    EditButton()
+                }
+            }
+        }
     }
 }

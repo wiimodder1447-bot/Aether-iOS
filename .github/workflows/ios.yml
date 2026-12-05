@@ -46,7 +46,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
-            - name: Package Aether.app
+      - name: Package Aether.app
         run: |
           cd build/Build/Products/Debug-iphonesimulator
           /usr/bin/zip -r Aether-iOS-Simulator.zip Aether.app

@@ -46,9 +46,14 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
+            - name: Package Aether.app
+        run: |
+          cd build/Build/Products/Debug-iphonesimulator
+          /usr/bin/zip -r Aether-iOS-Simulator.zip Aether.app
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: Aether-iOS-Simulator
-          path: build/Build/Products/Debug-iphonesimulator/Aether.app/**
+          path: build/Build/Products/Debug-iphonesimulator/Aether-iOS-Simulator.zip
           if-no-files-found: error

@@ -84,7 +84,7 @@ The currently provided IPA is unsigned and must be signed before installation on
 
 Feedback, bug reports, and suggestions are welcome.
 
-Please use [GitHub Issues](https://github.com/wiimodder1447-bot/Aether-iOS/issues) to report problems or share ideas.
+Please use [GitHub Issues](https://github.com/AetherDeveloper449/Aether-iOS/issues) to report problems or share ideas.
 
 ## License
 

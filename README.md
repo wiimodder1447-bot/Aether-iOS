@@ -74,7 +74,7 @@ Aether is currently under active development. Features, functionality, and inter
 
 Download the latest release from:
 
-[**Aether iOS — GitHub Releases**](https://github.com/wiimodder1447-bot/Aether-iOS/releases)
+[**Aether iOS — GitHub Releases**](https://github.com/AetherDeveloper449/Aether-iOS/releases)
 
 **Installation Notice**
 

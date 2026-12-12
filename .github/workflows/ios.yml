@@ -1,13 +1,16 @@
-
 name: Aether iOS Build
 
 on:
   push:
     branches:
       - main
+    paths-ignore:
+      - '**/README*'
   pull_request:
     branches:
       - main
+    paths-ignore:
+      - '**/README*'
   workflow_dispatch:
 
 permissions:
